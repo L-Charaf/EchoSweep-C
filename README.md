@@ -1,10 +1,5 @@
 # 📡 SonarPulse-C
 
-![Language](https://shields.io)
-![Platform](https://shields.io)
-![Graphics](https://shields.io)
-![License](https://shields.io)
-
 **SonarPulse-C** is a real-time 180° ultrasonic radar system powered by an **Arduino Uno** and a native **C desktop GUI (Raylib)**. It sweeps the surrounding environment, measures object distances via ultrasonic telemetry, and renders a live 60 FPS sweeping radar scope using polar-to-cartesian trigonometry.
 
 ---
