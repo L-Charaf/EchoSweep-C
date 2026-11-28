@@ -91,7 +91,7 @@ gcc main.c -o radar -lraylib -lopengl32 -lgdi32 -lwinmm
 **LEBBAL CHARAF-EDDINE**  
 1st-Year Computer Science Student at **HNS-RE2SD (Batna, Algeria)**  
 
-🔗 **Connect with me:** [LinkedIn](www.linkedin.com/in/charaf-eddine-lebbal-174476449) | [GitHub](https://github.com/L-Charaf)
+🔗 **Connect with me:** [LinkedIn](https://linkedin.com/in/charaf-eddine-lebbal-174476449) | [GitHub](https://github.com/L-Charaf)
 
 
 ## 📄 License
