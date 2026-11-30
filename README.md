@@ -1,101 +1,47 @@
-# 📡 SonarPulse-C
+# EchoSweep-C
 
-**SonarPulse-C** is a real-time 180° ultrasonic radar system powered by an **Arduino Uno** and a native **C desktop GUI (Raylib)**. It sweeps the surrounding environment, measures object distances via ultrasonic telemetry, and renders a live 60 FPS sweeping radar scope using polar-to-cartesian trigonometry.
+A 180-degree ultrasonic radar system built with an Arduino Uno and a desktop graphical interface written in C using Raylib.
 
----
+## Overview
+This project uses an HC-SR04 ultrasonic sensor mounted on an SG90 servo motor to scan the surrounding area from 15° to 165°. Distance measurements are displayed locally on a 16x2 I2C LCD and sent over USB Serial to a C application that draws a real-time polar radar screen.
 
-## 🎯 Project Motivation
-As a 1st-year Computer Science student at the **Higher National School of Renewable Energies, Environment & Sustainable Development (HNS-RE2SD)** in Batna, Algeria, I built this project to take my **C programming** skills beyond standard console applications—combining low-level hardware interfacing, serial communication protocols, and real-time graphics rendering.
+## Hardware Components
+* Arduino Uno
+* SG90 Micro Servo Motor
+* HC-SR04 Ultrasonic Sensor
+* LCD 16x2 with I2C Module
+* Red LED + 220 Ohm Resistor
+* Breadboard and Jumper Wires
 
----
+## Wiring
 
-## ⚙️ System Architecture
-
-```text
-[HC-SR04 Ultrasonic + SG90 Servo] 
-               │
-               ▼ (GPIO & PWM)
-        [Arduino Uno SMD] 
-               │
-               ▼ (USB Serial: "ANGLE,DISTANCE\n" @ 9600 baud)
-    [Native C App + Raylib UI] ──► Real-Time Polar Radar Display
-```
-
----
-
-## 🛠️ Hardware Components
-* **Microcontroller:** Arduino Uno DIP
-* **Actuator:** SG90 Micro Servo Motor (180° sweep)
-* **Sensor:** HC-SR04 Ultrasonic Distance Sensor
-* **Alert Indicators (Optional):** Active Buzzer (5V) & Red LED (with 220Ω resistor)
-* **Prototyping:** Breadboard & Male-to-Male / Male-to-Female Jumper Wires
-
----
-
-## 🔌 Wiring & Pinout
-
-| Component | Module Pin | Arduino Uno Pin |
+| Component | Pin | Arduino Uno |
 | :--- | :--- | :--- |
-| **SG90 Servo** | `GND` (Brown/Black) | `GND` |
-| **SG90 Servo** | `VCC` (Red) | `5V` |
-| **SG90 Servo** | `Signal` (Orange) | `D9` (PWM) |
-| **HC-SR04 Ultrasonic** | `GND` | `GND` |
-| **HC-SR04 Ultrasonic** | `VCC` | `5V` |
-| **HC-SR04 Ultrasonic** | `Trig` | `D10` |
-| **HC-SR04 Ultrasonic** | `Echo` | `D11` |
+| SG90 Servo | Signal | D9 |
+| HC-SR04 | Trig | D10 |
+| HC-SR04 | Echo | D11 |
+| Red LED | Anode (+) | D7 (via 220Ω resistor) |
+| LCD I2C | SDA | A4 |
+| LCD I2C | SCL | A5 |
+| All Modules | VCC / GND | 5V / GND |
 
----
+## Project Structure
+* `firmware/radar_scanner.ino`: Arduino code for servo control, distance calculation, LCD display, and serial output.
+* `software/main.c`: C program using Raylib to render the radar interface and read serial data.
+* `hardware/`: Wiring schematics and build photos.
 
-## 📂 Repository Structure
+## How to Run
+1. Upload `firmware/radar_scanner.ino` to the Arduino Uno using the Arduino IDE.
+2. Compile the C interface (requires GCC and Raylib):
+   ```bash
+   gcc software/main.c -o radar -lraylib -lopengl32 -lgdi32 -lwinmm
+   ./radar
+   ```
 
-```text
-SonarPulse-C/
-├── firmware/
-│   └── radar_scanner.ino     # Arduino firmware for servo sweep & ultrasonic ranging
-├── software/
-│   └── main.c                # Pure C application using Raylib & Serial API for radar rendering
-├── hardware/
-│   └── wiring_diagram.png    # Circuit schematic (coming soon)
-├── LICENSE                   # MIT License
-└── README.md                 # Project documentation
-```
-
----
-
-## 🚀 Getting Started
-
-### 1. Upload Arduino Firmware
-1. Open `firmware/radar_scanner.ino` in the **Arduino IDE**.
-2. Select **Board:** `Arduino Uno` and the corresponding **COM Port**.
-3. Click **Upload**.
-
-### 2. Compile & Run the C Radar GUI
-Make sure you have a C compiler (`gcc`) and **Raylib** installed on your machine:
-```bash
-git clone https://github.com
-cd SonarPulse-C/software
-gcc main.c -o radar -lraylib -lopengl32 -lgdi32 -lwinmm
-./radar
-```
-*(Note: Update the `COM_PORT` macro inside `software/main.c` to match your Arduino's serial port).*
-
----
-
-## 📸 Demo & Preview
-> *Hardware prototype photos and live radar screen capture will be added here once assembly is complete.*
-
----
-
-## 👨‍💻 Author
-
+## Author
 **LEBBAL CHARAF-EDDINE**  
-1st-Year Computer Science Student at **HNS-RE2SD (Batna, Algeria)**  
+1st-Year Computer Science Student, HNS-RE2SD (Batna, Algeria)  
+[LinkedIn](https://linkedin.com/in/charaf-eddine-lebbal-174476449) | [GitHub](https://github.com/L-Charaf)
 
-🔗 **Connect with me:** [LinkedIn](https://linkedin.com/in/charaf-eddine-lebbal-174476449) | [GitHub](https://github.com/L-Charaf)
-
-
-## 📄 License
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
-
-
+## License
+MIT License
