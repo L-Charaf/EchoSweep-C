@@ -1,4 +1,30 @@
+# Compiled binaries and object files
 *.exe
 *.o
-radar_data.txt
+*.out
+echosweep
+software/echosweep
+software/echosweep.exe
+
+# Editor & IDE directories
 .vscode/
+.idea/
+
+# Runtime serial bridge output (generated dynamically)
+radar_data.txt
+radar_data.tmp
+bridge/radar_data.txt
+software/radar_data.txt
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+.env
