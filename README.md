@@ -9,6 +9,11 @@ EchoSweep-C is a 180-degree ultrasonic radar system built with an Arduino Uno an
 - Jumper Wires
 - Breadboard
 
+
+## Hardware Circuit
+
+![Circuit Diagram](hardware/EchoSweep-C Radar Circuit Diagram.png)
+
 ## Wiring Connections
 
 **Servo Motor:**
