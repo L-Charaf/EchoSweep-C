@@ -1,12 +1,16 @@
 import serial
-import time
+import sys
 
 def main():
+    port = 'COM3'
+    if len(sys.argv) > 1:
+        port = sys.argv[1]
+        
     try:
-        ser = serial.Serial('COM3', 115200, timeout=1)
-        print("Connected to Arduino on COM3")
+        ser = serial.Serial(port, 115200, timeout=1)
+        print(f"Connected to Arduino on {port}")
     except:
-        print("Could not connect to COM3. Change the port if needed.")
+        print(f"Could not connect to {port}. Please check the port.")
         return
 
     while True:
