@@ -1,42 +1,44 @@
-# EchoSweep-C
+# EchoSweep-C Radar System
 
-A 180-degree ultrasonic radar system built with an Arduino Uno and a desktop graphical interface written in C using Raylib.
+EchoSweep-C is a 180-degree ultrasonic radar system built with an Arduino Uno and a desktop graphical interface written in C using the Raylib library. The system scans the surroundings and visualizes the detected objects in real-time.
 
-## Overview
-This project uses an HC-SR04 ultrasonic sensor mounted on an SG90 servo motor to scan the surrounding area from 15° to 165°. Distance measurements are displayed locally on a 16x2 I2C LCD and sent over USB Serial to a C application that draws a real-time polar radar screen.
+## Components Used
+- Arduino Uno
+- HC-SR04 Ultrasonic Sensor
+- SG90 Servo Motor
+- Jumper Wires
+- Breadboard
 
-## Hardware Components
-* Arduino Uno
-* SG90 Micro Servo Motor
-* HC-SR04 Ultrasonic Sensor
-* LCD 16x2 with I2C Module
-* Red LED + 220 Ohm Resistor
-* Breadboard and Jumper Wires
+## Wiring Connections
 
-## Wiring
+**Servo Motor:**
+- Signal -> D9
+- VCC -> 5V
+- GND -> GND
 
-| Component | Pin | Arduino Uno |
-| :--- | :--- | :--- |
-| SG90 Servo | Signal | D9 |
-| HC-SR04 | Trig | D10 |
-| HC-SR04 | Echo | D11 |
-| Red LED | Anode (+) | D7 (via 220Ω resistor) |
-| LCD I2C | SDA | A4 |
-| LCD I2C | SCL | A5 |
-| All Modules | VCC / GND | 5V / GND |
+**HC-SR04 Sensor:**
+- VCC -> 5V
+- GND -> GND
+- TRIG -> D10
+- ECHO -> D11
 
 ## Project Structure
-* `firmware/radar_scanner.ino`: Arduino code for servo control, distance calculation, LCD display, and serial output.
-* `software/main.c`: C program using Raylib to render the radar interface and read serial data.
-* `hardware/`: Wiring schematics and build photos.
+- `firmware/`: Arduino code for controlling the servo and sensor.
+- `software/`: C code for the desktop radar interface.
+- `hardware/`: Circuit diagrams and hardware photos.
 
 ## How to Run
-1. Upload `firmware/radar_scanner.ino` to the Arduino Uno using the Arduino IDE.
-2. Compile the C interface (requires GCC and Raylib):
-   ```bash
-   gcc software/main.c -o radar -lraylib -lopengl32 -lgdi32 -lwinmm
-   ./radar
-   ```
+
+### 1. Arduino Setup
+- Open `firmware/radar_scanner.ino` in the Arduino IDE.
+- Select your board (Arduino Uno) and COM port.
+- Upload the code.
+
+### 2. Desktop Interface Setup
+- Open a terminal in the `software/` folder.
+- Compile the code using the provided Makefile:
+  ```bash
+  make
 
 ## Author
 **LEBBAL CHARAF-EDDINE**  
