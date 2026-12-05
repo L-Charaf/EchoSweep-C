@@ -1,8 +1,6 @@
 #include "raylib.h"
 #include <stdio.h>
-#include <string.h>
 #include <math.h>
-#include <windows.h>
 
 #define SCREEN_WIDTH 1200
 #define SCREEN_HEIGHT 700
@@ -13,7 +11,8 @@ int currentAngle = 15;
 int currentDistance = 999;
 int isConnected = 0; 
 
-HANDLE hSerial;
+Sound beepSound;
+int isBeeping = 0;
 
 typedef struct {
     int angle;
@@ -23,52 +22,29 @@ typedef struct {
 
 RadarBlip blips[180];
 
-void ConnectToArduino() {
-    for (int i = 1; i <= 20; i++) {
-        char portName[20];
-        sprintf(portName, "\\\\.\\COM%d", i);
-        
-        hSerial = CreateFile(portName, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-        
-        if (hSerial != INVALID_HANDLE_VALUE) {
-            DCB dcb = { 0 };
-            dcb.DCBlength = sizeof(dcb);
-            GetCommState(hSerial, &dcb);
-            dcb.BaudRate = CBR_115200; 
-            dcb.ByteSize = 8;
-            dcb.StopBits = ONESTOPBIT;
-            dcb.Parity = NOPARITY;
-            SetCommState(hSerial, &dcb);
-            
-            isConnected = 1;
-            return;
+void ReadFromFile() {
+    FILE *file = fopen("radar_data.txt", "r");
+    if (file != NULL) {
+        isConnected = 1;
+        int a, d;
+        if (fscanf(file, "%d,%d.", &a, &d) == 2) {
+            currentAngle = a;
+            currentDistance = d;
         }
-    }
-    isConnected = 0; 
-}
-
-void ReadSerialData() {
-    if (!isConnected) return;
-    
-    char buffer[64];
-    DWORD bytesRead;
-    
-    if (ReadFile(hSerial, buffer, sizeof(buffer) - 1, &bytesRead, NULL) && bytesRead > 0) {
-        buffer[bytesRead] = '\0';
-        sscanf(buffer, "%d,%d.", &currentAngle, &currentDistance);
+        fclose(file);
+    } else {
+        isConnected = 0;
     }
 }
 
 void UpdateData() {
-    if (isConnected) {
-        ReadSerialData();
-    } else {
+    ReadFromFile();
+
+    if (!isConnected) {
         static int dir = 1;
         currentAngle += dir;
         if (currentAngle >= 165 || currentAngle <= 15) dir = -dir;
-        
-        if (currentAngle >= 85 && currentAngle <= 95) currentDistance = 15;
-        else currentDistance = 999;
+        currentDistance = 999; 
     }
 
     if (currentDistance > 0 && currentDistance < MAX_DISTANCE) {
@@ -82,6 +58,13 @@ void UpdateData() {
             blips[i].alpha -= 0.02f;
             if (blips[i].alpha < 0.0f) blips[i].alpha = 0.0f;
         }
+    }
+
+    if (currentDistance < DANGER_DISTANCE && !isBeeping) {
+        PlaySound(beepSound);
+        isBeeping = 1;
+    } else if (currentDistance >= DANGER_DISTANCE) {
+        isBeeping = 0;
     }
 }
 
@@ -131,9 +114,10 @@ void DrawBlips() {
 
 int main(void) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "EchoSweep-C | 1st Year Project");
+    InitAudioDevice();
     SetTargetFPS(60);
 
-    ConnectToArduino();
+    beepSound = LoadSound("assets/beep.wav");
 
     for (int i = 0; i < 180; i++) blips[i].alpha = 0.0f;
 
@@ -156,9 +140,9 @@ int main(void) {
         DrawText(TextFormat("ANGLE: %d deg", currentAngle), 20, 60, 20, WHITE);
         
         if (isConnected) {
-            DrawText("STATUS: CONNECTED", 20, SCREEN_HEIGHT - 40, 20, GREEN);
+            DrawText("STATUS: CONNECTED TO ARDUINO", 20, SCREEN_HEIGHT - 40, 20, GREEN);
         } else {
-            DrawText("STATUS: SIMULATION", 20, SCREEN_HEIGHT - 40, 20, ORANGE);
+            DrawText("STATUS: WAITING FOR DATA...", 20, SCREEN_HEIGHT - 40, 20, ORANGE);
         }
 
         if (currentDistance < DANGER_DISTANCE) {
@@ -173,7 +157,8 @@ int main(void) {
         EndDrawing();
     }
 
-    if (isConnected) CloseHandle(hSerial);
+    UnloadSound(beepSound);
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }

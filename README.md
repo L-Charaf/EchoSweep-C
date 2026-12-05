@@ -8,7 +8,7 @@ EchoSweep-C is a 180-degree ultrasonic radar system built with an Arduino Uno an
 - SG90 Servo Motor
 - Jumper Wires
 - Breadboard
-
+- 5V Power Supply (External for Servo)
 
 ## Hardware Circuit
 
@@ -31,6 +31,8 @@ EchoSweep-C is a 180-degree ultrasonic radar system built with an Arduino Uno an
 - `firmware/`: Arduino code for controlling the servo and sensor.
 - `software/`: C code for the desktop radar interface.
 - `hardware/`: Circuit diagrams and hardware photos.
+- `assets/`: Sound files and fonts.
+- `serial_bridge.py`: Python script to read data from Arduino and write it to a text file.
 
 ## How to Run
 
@@ -39,11 +41,16 @@ EchoSweep-C is a 180-degree ultrasonic radar system built with an Arduino Uno an
 - Select your board (Arduino Uno) and COM port.
 - Upload the code.
 
-### 2. Desktop Interface Setup
-- Open a terminal in the `software/` folder.
-- Compile the code using the provided Makefile:
+### 2. Hardware Connection
+- Connect the components as shown in the circuit diagram.
+- Connect the Arduino to your PC via USB.
+
+### 3. Start Python Bridge
+- Install Python and `pyserial` (`pip install pyserial`).
+- Open `serial_bridge.py` and change `COM3` to your Arduino's port.
+- Run the script:
   ```bash
-  make
+  python serial_bridge.py
 
 ## Author
 **LEBBAL CHARAF-EDDINE**  
