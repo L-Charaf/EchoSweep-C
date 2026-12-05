@@ -7,6 +7,7 @@
 #define SCREEN_WIDTH 1200
 #define SCREEN_HEIGHT 700
 #define MAX_DISTANCE 40 
+#define DANGER_DISTANCE 20
 
 int currentAngle = 15;
 int currentDistance = 999;
@@ -54,9 +55,7 @@ void ReadSerialData() {
     
     if (ReadFile(hSerial, buffer, sizeof(buffer) - 1, &bytesRead, NULL) && bytesRead > 0) {
         buffer[bytesRead] = '\0';
-        
-        if (sscanf(buffer, "%d,%d.", &currentAngle, &currentDistance) == 2) {
-        }
+        sscanf(buffer, "%d,%d.", &currentAngle, &currentDistance);
     }
 }
 
@@ -68,7 +67,7 @@ void UpdateData() {
         currentAngle += dir;
         if (currentAngle >= 165 || currentAngle <= 15) dir = -dir;
         
-        if (currentAngle >= 85 && currentAngle <= 95) currentDistance = 20;
+        if (currentAngle >= 85 && currentAngle <= 95) currentDistance = 15;
         else currentDistance = 999;
     }
 
@@ -121,7 +120,11 @@ void DrawBlips() {
 
             Vector2 pos = { center.x + cosf(rad) * distPx, center.y - sinf(rad) * distPx };
             
-            DrawCircleV(pos, 6.0f, Fade(RED, blips[i].alpha));
+            if (blips[i].distance < DANGER_DISTANCE) {
+                DrawCircleV(pos, 8.0f, Fade(RED, blips[i].alpha));
+            } else {
+                DrawCircleV(pos, 6.0f, Fade(ORANGE, blips[i].alpha));
+            }
         }
     }
 }
@@ -138,7 +141,12 @@ int main(void) {
         UpdateData();
 
         BeginDrawing();
-        ClearBackground((Color){ 10, 15, 10, 255 });
+        
+        if (currentDistance < DANGER_DISTANCE) {
+            ClearBackground((Color){ 30, 5, 5, 255 }); 
+        } else {
+            ClearBackground((Color){ 10, 15, 10, 255 });
+        }
 
         DrawRadarBackground();
         DrawBlips();
@@ -148,14 +156,16 @@ int main(void) {
         DrawText(TextFormat("ANGLE: %d deg", currentAngle), 20, 60, 20, WHITE);
         
         if (isConnected) {
-            DrawText("STATUS: CONNECTED TO ARDUINO", 20, SCREEN_HEIGHT - 40, 20, GREEN);
+            DrawText("STATUS: CONNECTED", 20, SCREEN_HEIGHT - 40, 20, GREEN);
         } else {
-            DrawText("STATUS: SIMULATION MODE", 20, SCREEN_HEIGHT - 40, 20, ORANGE);
+            DrawText("STATUS: SIMULATION", 20, SCREEN_HEIGHT - 40, 20, ORANGE);
         }
 
-        if (currentDistance < MAX_DISTANCE) {
+        if (currentDistance < DANGER_DISTANCE) {
+            DrawText("!!! WARNING: OBJECT TOO CLOSE !!!", 20, 150, 30, RED);
             DrawText(TextFormat("DISTANCE: %d cm", currentDistance), 20, 90, 20, RED);
-            DrawText("OBJECT DETECTED!", 20, 120, 20, RED);
+        } else if (currentDistance < MAX_DISTANCE) {
+            DrawText(TextFormat("DISTANCE: %d cm", currentDistance), 20, 90, 20, ORANGE);
         } else {
             DrawText("DISTANCE: CLEAR", 20, 90, 20, GRAY);
         }
