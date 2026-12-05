@@ -1,5 +1,4 @@
 *.exe
 *.o
-radar
-software/radar
+radar_data.txt
 .vscode/
